@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Transitive dependencies of the gateway and the smoke test refreshed within their ranges.
 - CI: actions/checkout 7.0.1, docker/setup-qemu-action 4.4.0, docker/setup-buildx-action 4.4.1,
   docker/build-push-action 7.4.0, all pinned by commit SHA (build and upstream-bump workflows).
+  `setup-qemu-action` runs with `cache-image: false`, so the binfmt image is never restored from the Actions cache.
 
 ## [1.0.8] - 2026-11-30
 ### Fixed

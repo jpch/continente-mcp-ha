@@ -77,6 +77,9 @@ jobs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          # No binfmt image in the shared Actions cache: every run pulls it fresh.
+          cache-image: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Read add-on version
         id: meta
