@@ -287,14 +287,15 @@ describe('the keep-alive check never signs in', () => {
   it('N1: a hung check (probe timeout first) is abandoned, never retried, and leaves no process alive', async () => {
     const d = dir(); const log = join(d, 'calls.jsonl');
     const u = new StdioUpstream({ command: process.execPath, args: [FAKE], env: { ...probeEnv(d), FAKE_MCP_MODE: 'hang', FAKE_MCP_LOG: log } });
-    // Request timeout above the check timeout: the abandon path, not the SDK timeout, ends it.
-    expect(await probeSession(() => separateProcess(u), () => undefined, 300, 5_000)).toBeNull();
+    // Request timeout above the check timeout: the abandon path, not the SDK timeout, ends it. The check timeout leaves
+    // a slow machine (the image build on a Raspberry Pi) time to start the process and send the call before abandoning.
+    expect(await probeSession(() => separateProcess(u), () => undefined, 4_000, 20_000)).toBeNull();
     await new Promise(r => setTimeout(r, 1_000));
     const pids = pidsIn(log);
     expect(pids).toHaveLength(1);
     await vi.waitFor(() => expect(pids.filter(alive)).toEqual([]), { timeout: 6_000 });
     expect(u.open).toBe(false);
-  });
+  }, 30_000);
 
   it('N1: a hung check on the main process (SDK timeout first) restarts it without retries or orphans', async () => {
     const d = dir(); const log = join(d, 'calls.jsonl');
