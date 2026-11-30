@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.0.8] - 2026-11-30
+## [1.0.9] - 2026-11-30
 ### Changed
 - Node.js 26 (current LTS) in the image and in CI, instead of Node.js 22. The image adds `libatomic1`, which
   Node.js 26 needs. `engines.node` is `>=26` and `@types/node` follows the runtime major (26.6.11).
@@ -14,6 +14,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Transitive dependencies of the gateway and the smoke test refreshed within their ranges.
 - CI: actions/checkout 7.0.1, docker/setup-qemu-action 4.4.0, docker/setup-buildx-action 4.4.1,
   docker/build-push-action 7.4.0, all pinned by commit SHA (build and upstream-bump workflows).
+
+## [1.0.8] - 2026-11-30
+### Fixed
+- The image build failed on slower machines such as a Raspberry Pi, so 1.0.7 could not be installed there. The build
+  runs the tests, and one keep-alive test gave the check only 300 ms, including the start of its process, before
+  abandoning it. It now waits up to 4 s, and checks that the check's own timer, not the 20 s request timeout, ends
+  it. The add-on itself is unchanged from 1.0.7.
 
 ## [1.0.7] - 2026-11-30
 ### Changed
