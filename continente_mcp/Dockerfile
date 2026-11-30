@@ -1,8 +1,8 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/aarch64-base-debian:trixie
-FROM node:22-trixie-slim AS node
+FROM node:26-trixie-slim AS node
 
 # Gateway: install, type-check, test and build on the target architecture.
-FROM node:22-trixie-slim AS server
+FROM node:26-trixie-slim AS server
 WORKDIR /src
 COPY server/package.json server/package-lock.json ./
 RUN npm ci
