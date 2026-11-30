@@ -9,7 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - The image build failed on slower machines such as a Raspberry Pi, so 1.0.7 could not be installed there. The build
   runs the tests, and one keep-alive test gave the check only 300 ms, including the start of its process, before
-  abandoning it. It now waits up to 4 s. The add-on itself is unchanged from 1.0.7.
+  abandoning it. It now waits up to 4 s, and checks that the check's own timer, not the 20 s request timeout, ends
+  it. The add-on itself is unchanged from 1.0.7.
 
 ## [1.0.7] - 2026-11-30
 ### Changed
