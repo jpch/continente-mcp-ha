@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { HA_SIGN_IN, haSignIn, isSignInError } from '../src/signin.js';
+import { SessionTracker, sessionEvidence } from '../src/upstream.js';
 
 const upstreamError = (result: Record<string, unknown>, text: string): CallToolResult =>
   ({ isError: true, content: [{ type: 'text', text }], structuredContent: { result } });
@@ -55,5 +56,32 @@ describe('mutation note', () => {
     expect(text).toContain('Call get_cart');
     expect(text).not.toMatch(/coupon/i);
     expect(JSON.stringify(r.structuredContent)).not.toMatch(/coupon/i);
+  });
+});
+
+describe('continentept-mcp 1.0.0 cart errors reach agents unchanged', () => {
+  // Verbatim from continentept-mcp 1.0.0 (src/parsers/cart.ts).
+  const unavailable = upstreamError({ status: 'error', error: { code: 'product_unavailable', retryable: false,
+    message: 'Continente cannot sell this product right now: the website shows it as unavailable. Nothing was sent to the cart. Suggest an alternative to the user.' },
+    mutation: { outcome: 'not_applied' } }, 'Error (product_unavailable): Continente cannot sell this product right now\nThe cart was not changed.');
+  const rejected = upstreamError({ status: 'error', error: { code: 'cart_change_rejected', retryable: false,
+    message: 'The website refused the change: Quantidade máxima atingida.' }, mutation: { outcome: 'not_applied' } },
+    'Error (cart_change_rejected): The website refused the change: Quantidade máxima atingida.\nThe cart was not changed.');
+
+  it('product_unavailable and a cart_change_rejected with the website reason are not sign-in errors', () => {
+    for (const r of [unavailable, rejected]) {
+      expect(isSignInError(r)).toBe(false);
+      expect(haSignIn(r, true)).toBe(r);
+    }
+  });
+  it('they say nothing about the session (no sign-in notification, no sensor change)', () => {
+    const t = new SessionTracker();
+    t.valid = true;
+    for (const tool of ['add_cart_item', 'set_cart_item_quantity']) {
+      expect(sessionEvidence(unavailable, tool)).toBeNull();
+      expect(sessionEvidence(rejected, tool)).toBeNull();
+      t.observe(unavailable, tool); t.observe(rejected, tool);
+    }
+    expect(t.valid).toBe(true);
   });
 });

@@ -109,13 +109,17 @@ export const upstreamEnv = (continenteDir: string, unattendedSignIn = true): Rec
   // even when empty. An empty password leaves the server without credentials for a sign-in of its own
   // ("Login skipped"), while the email still selects the session saved for that account.
   ...(unattendedSignIn ? {} : { CONTINENTE_PASSWORD: '' }),
+  // continentept-mcp 1.0.0 read-only mode (no cart or coupon writes) also comes from credentials.env. The server keeps
+  // the reviewed tool list (agents and Cesto change the cart through it), whatever that file holds.
+  CONTINENTE_READ_ONLY: '0',
 });
 /**
  * The keep-alive's own short-lived continentept-mcp process: never a password (so it can never sign in, whatever
- * `unattended_sign_in` says) and no npm update check on every start.
+ * `unattended_sign_in` says), no npm update check on every start, and read-only (continentept-mcp 1.0.0
+ * `CONTINENTE_READ_ONLY`): it only reads the cart, so it does not even list the tools that change it.
  */
 export const probeEnv = (continenteDir: string): Record<string, string> => ({
-  ...upstreamEnv(continenteDir, false), CONTINENTE_UPDATE_CHECK: '0',
+  ...upstreamEnv(continenteDir, false), CONTINENTE_UPDATE_CHECK: '0', CONTINENTE_READ_ONLY: '1',
 });
 /** The sign-in on the add-on page always has the saved password: a person is watching it. */
 export const loginEnv = (continenteDir: string, display: string): Record<string, string> => ({ ...upstreamEnv(continenteDir), DISPLAY: display });

@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-11-30
+### Changed
+- `continentept-mcp` updated from 0.16.1 to 1.0.0 (reviewed), its first stable release. No tool was added or removed
+  and every input schema is unchanged. The only schema change is a new error code, `product_unavailable`, in every
+  output schema. The coupon tools stay hidden and refused for every token, with or without `allow_checkout`. Upstream
+  changes that reach agents:
+  - `add_cart_item`, and `set_cart_item_quantity` for a product not yet in the cart, refuse a product the website
+    shows as unavailable with `product_unavailable` (`mutation.outcome: not_applied`) before anything is sent.
+  - A `cart_change_rejected` error now carries the website's own reason as short plain text when it gives one.
+  - The `basket-planner` guidance calls `grandTotal` the current cart total, since a delivery fee can still be added
+    at checkout. The data is unchanged; prompts are not exposed by this add-on.
+  - Playwright 1.65.1. The matching Chromium is still installed into the image at build time, so nothing is
+    downloaded when the add-on starts.
+- The keep-alive check's own short-lived process runs in the new read-only mode (`CONTINENTE_READ_ONLY=1`): it lists
+  no tool that changes the cart or the coupons. The server process always runs with read-only mode off, so a
+  `CONTINENTE_READ_ONLY` line in the saved credentials file can never hide the cart tools from agents and Cesto.
+
 ## [1.0.6] - 2026-11-21
 ### Added
 - Session keep-alive, option `session_keepalive` (off by default). While the session is valid, one read-only

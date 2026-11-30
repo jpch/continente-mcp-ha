@@ -20,6 +20,8 @@ Independent project, not affiliated with Continente or with the author of `conti
 - Only tools in the reviewed contract snapshot (`continente_mcp/server/contract/upstream-tools.json`) are ever
   listed or called.
 - When Continente needs a sign-in, the tool error tells the agent to ask you to sign in on the add-on page.
+- A product the website shows as unavailable is refused with `product_unavailable` before anything reaches the cart;
+  a change the website refuses comes back as `cart_change_rejected`, with the website's reason when it gives one.
 - Every cart change is logged with the agent name, e.g.
   `[cart] agent="Cesto" tool=set_cart_item_quantity product=4421406 quantity=2 status=success ms=1830`.
 

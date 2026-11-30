@@ -11,7 +11,7 @@ RUN npm run typecheck && npm test && npm run build && npm prune --omit=dev
 
 FROM ${BUILD_FROM}
 # The original continentept-mcp from npm, unchanged and pinned (upstream-bump.yaml proposes updates).
-ARG CONTINENTEPT_MCP_VERSION=0.16.1
+ARG CONTINENTEPT_MCP_VERSION=1.0.0
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -30,6 +30,10 @@ RUN npm install -g "continentept-mcp@${CONTINENTEPT_MCP_VERSION}" \
  && apt-get update \
  && apt-get install -y --no-install-recommends tigervnc-standalone-server websockify novnc \
  && rm -rf /var/lib/apt/lists/* /root/.npm /tmp/*
+# continentept-mcp (1.0.0) downloads Chromium on its first start when its Playwright's build is missing: fail the
+# build instead, so the add-on never downloads a browser at runtime.
+RUN cd /usr/local/lib/node_modules/continentept-mcp \
+ && node -e "const p = require('playwright').chromium.executablePath(); require('fs').accessSync(p, require('fs').constants.X_OK); console.log('Chromium for Playwright ' + require('playwright/package.json').version + ': ' + p)"
 
 COPY rootfs /
 COPY --from=server /src/dist /opt/server/dist

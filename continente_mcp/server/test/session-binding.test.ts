@@ -10,7 +10,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { LOGIN_ARGS, loginEnv, upstreamEnv } from '../src/config.js';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { LOGIN_ARGS, childEnv, loginEnv, probeEnv, upstreamEnv } from '../src/config.js';
 import { CredentialsStore } from '../src/credentials.js';
 import contract from '../contract/upstream-tools.json' with { type: 'json' };
 
@@ -19,7 +21,7 @@ const pkgDir = process.env.CONTINENTEPT_MCP_DIR || join(globalRoot(), 'continent
 const present = existsSync(join(pkgDir, 'dist', 'stores', 'files.js'));
 if (process.env.REQUIRE_UPSTREAM === '1' && !present) throw new Error(`continentept-mcp not found in ${pkgDir}`);
 
-interface Settings { email: string; cookieFile: string; credentialsFile: string }
+interface Settings { email: string; cookieFile: string; credentialsFile: string; readOnly?: boolean }
 type Store = { save(c: unknown[]): Promise<void>; load(): Promise<{ ok: boolean; error?: { code: string } }> };
 const COOKIE = { name: 'sid', value: 'x', domain: '.continente.pt', path: '/', expires: 2e9, httpOnly: true, secure: true, sameSite: 'Lax' };
 
@@ -78,4 +80,27 @@ describe.skipIf(!present)('sign-in through the add-on page with the pinned conti
     new CredentialsStore(dataDir).save('other@example.com', 'secret');
     expect(await storeFor(resolve(upstreamEnv(continente))).load()).toMatchObject({ ok: false, error: { code: 'not_authenticated' } });
   });
+
+  it('read-only (1.0.0): the keep-alive check process is read-only, the server never, whatever credentials.env says', () => {
+    const { continente } = setupDir();
+    writeFileSync(join(continente, 'credentials.env'), `${readFileSync(join(continente, 'credentials.env'), 'utf8')}CONTINENTE_READ_ONLY='1'\n`);
+    expect(resolve(upstreamEnv(continente)).readOnly).toBe(false);
+    expect(resolve(upstreamEnv(continente, false)).readOnly).toBe(false);
+    expect(resolve(probeEnv(continente)).readOnly).toBe(true);
+    // Sanity: the file alone does switch it on, so the override above is what keeps the server's tool list.
+    expect(resolve({ CONTINENTE_DATA_DIR: continente }).readOnly).toBe(true);
+  });
+
+  it('the keep-alive check process lists get_cart and none of the tools that change the cart or coupons', async () => {
+    const { continente } = setupDir();
+    const transport = new StdioClientTransport({ command: process.execPath, args: [join(pkgDir, 'dist', 'cli.js')],
+      env: childEnv(probeEnv(continente)), stderr: 'ignore' });
+    const client = new Client({ name: 'read-only-check', version: '1' });
+    try {
+      await client.connect(transport);
+      const names = (await client.listTools()).tools.map(t => t.name);
+      expect(names).toContain('get_cart');
+      for (const n of ['add_cart_item', 'set_cart_item_quantity', 'remove_cart_item', 'clear_cart', 'set_cart_coupons']) expect(names).not.toContain(n);
+    } finally { await client.close().catch(() => undefined); }
+  }, 30_000);
 });
