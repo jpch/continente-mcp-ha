@@ -21,6 +21,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The keep-alive check's own short-lived process runs in the new read-only mode (`CONTINENTE_READ_ONLY=1`): it lists
   no tool that changes the cart or the coupons. The server process always runs with read-only mode off, so a
   `CONTINENTE_READ_ONLY` line in the saved credentials file can never hide the cart tools from agents and Cesto.
+### Security
+- The website's text in `cart_change_rejected` and `product_unavailable` messages reaches agents without control or
+  format characters (C0/C1 controls, bidi overrides, zero-width characters).
+- The image build fails unless both Chromium and its headless shell are installed and a headless launch works, and
+  `PLAYWRIGHT_DOWNLOAD_HOST` points at a closed local port, so a browser is never downloaded at runtime.
+- `continentept-mcp` no longer checks npm for updates on every start (`CONTINENTE_UPDATE_CHECK=0`).
+### Fixed
+- A refused checkout-like tool outside the reviewed contract was logged as `(allow_checkout is off)` even with the
+  option on; the log now gives the real reason.
 
 ## [1.0.6] - 2026-11-21
 ### Added

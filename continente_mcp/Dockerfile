@@ -31,9 +31,14 @@ RUN npm install -g "continentept-mcp@${CONTINENTEPT_MCP_VERSION}" \
  && apt-get install -y --no-install-recommends tigervnc-standalone-server websockify novnc \
  && rm -rf /var/lib/apt/lists/* /root/.npm /tmp/*
 # continentept-mcp (1.0.0) downloads Chromium on its first start when its Playwright's build is missing: fail the
-# build instead, so the add-on never downloads a browser at runtime.
+# build instead, so the add-on never downloads a browser at runtime. It launches headless, which in Playwright 1.65
+# uses chromium-headless-shell: both builds must be there, and a headless launch must work.
 RUN cd /usr/local/lib/node_modules/continentept-mcp \
- && node -e "const p = require('playwright').chromium.executablePath(); require('fs').accessSync(p, require('fs').constants.X_OK); console.log('Chromium for Playwright ' + require('playwright/package.json').version + ': ' + p)"
+ && node -e "const p = require('playwright').chromium.executablePath(); require('fs').accessSync(p, require('fs').constants.X_OK); console.log('Chromium for Playwright ' + require('playwright/package.json').version + ': ' + p)" \
+ && ls -d "${PLAYWRIGHT_BROWSERS_PATH}"/chromium_headless_shell-* \
+ && node -e "require('playwright').chromium.launch({ headless: true, chromiumSandbox: false }).then(b => b.version().then(v => { console.log('Headless launch OK: ' + v); return b.close(); }))"
+# Any browser download at runtime fails closed (nothing listens on the discard port).
+ENV PLAYWRIGHT_DOWNLOAD_HOST=http://127.0.0.1:9
 
 COPY rootfs /
 COPY --from=server /src/dist /opt/server/dist

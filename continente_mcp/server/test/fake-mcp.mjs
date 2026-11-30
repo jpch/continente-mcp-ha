@@ -47,6 +47,13 @@ server.setRequestHandler(CallToolRequestSchema, async req => {
     const note = mutation.mutation ? '\nThe cart was not changed.' : '';
     return { content: [{ type: 'text', text: `Error (not_authenticated): ${SIGN_IN_HELP}${note}` }], structuredContent: { result }, isError: true };
   }
+  if (mode === 'website_text' && (name === 'add_cart_item' || name === 'set_cart_item_quantity')) {
+    // continentept-mcp 1.0.0 quotes the website's reason; here with controls, a bidi override and zero-width characters.
+    const code = name === 'add_cart_item' ? 'product_unavailable' : 'cart_change_rejected';
+    const message = 'The website refused the change: Quanti\u200bdade\u202e máxima\u001b[31m atingida\u0007\u0085.';
+    result = { status: 'error', error: { code, message, retryable: false }, mutation: { outcome: 'not_applied' } };
+    return { content: [{ type: 'text', text: `Error (${code}): ${message}\nThe cart was not changed.` }], structuredContent: { result }, isError: true };
+  }
   if (mode === 'not_authenticated' && name !== 'search_products') {
     result = { status: 'error', error: { code: 'not_authenticated', message: 'sign in', retryable: false } };
   } else if (name === 'search_products') {

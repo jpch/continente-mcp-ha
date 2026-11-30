@@ -24,6 +24,8 @@ export class ToolPolicy {
   constructor(reviewed: readonly string[], private readonly allowCheckout: () => boolean) {
     this.reviewed = new Set(reviewed);
   }
+  /** The current `allow_checkout` option value (for the audit log). */
+  checkoutAllowed(): boolean { return this.allowCheckout(); }
   /** True when `name` may be listed and called. */
   allows(name: string): boolean {
     if (typeof name !== 'string' || !/^[A-Za-z0-9_.-]{1,80}$/.test(name)) return false;

@@ -51,6 +51,31 @@ const describeArgs = (args: Record<string, unknown>) => {
   return parts.join(' ');
 };
 
+/** Error codes whose message can carry the Continente website's own text (continentept-mcp 1.0.0). */
+export const WEBSITE_TEXT_CODES: ReadonlySet<string> = new Set(['cart_change_rejected', 'product_unavailable']);
+const CONTROL = /[\p{Cc}\p{Cf}]/gu;
+const CONTROL_BUT_NEWLINE = /(?!\n)[\p{Cc}\p{Cf}]/gu;
+
+/**
+ * Removes control and format characters (C0/C1 controls, bidi overrides, zero-width characters) from the message of
+ * an error that can quote the website, in `structuredContent` and in the text content (whose own line breaks stay),
+ * before it reaches an agent. Any other result is returned unchanged.
+ */
+export function sanitizeWebsiteText(r: CallToolResult): CallToolResult {
+  const res = (r.structuredContent as { result?: { status?: unknown; error?: { code?: unknown; message?: unknown } } } | undefined)?.result;
+  const code = res?.status === 'error' ? res.error?.code : undefined;
+  if (typeof code !== 'string' || !WEBSITE_TEXT_CODES.has(code)) return r;
+  const message = res!.error!.message;
+  const clean = typeof message === 'string' ? message.replace(CONTROL, '') : message;
+  const content = Array.isArray(r.content) ? r.content.map(c => {
+    if (!c || c.type !== 'text' || typeof c.text !== 'string') return c;
+    const text = typeof message === 'string' && message && typeof clean === 'string' ? c.text.split(message).join(clean) : c.text;
+    return { ...c, text: text.replace(CONTROL_BUT_NEWLINE, '') };
+  }) : r.content;
+  const structuredContent = { ...r.structuredContent, result: { ...res, error: { ...res!.error, message: clean } } };
+  return { ...r, content, structuredContent } as CallToolResult;
+}
+
 /**
  * MCP over streamable HTTP (stateless: a fresh server per request, JSON responses). Tools are the
  * upstream tools the policy allows; every call goes through the single serial queue.
@@ -63,7 +88,10 @@ export class Gateway {
     const who = `agent="${agent.name}"`;
     if (!this.o.policy.allows(name)) {
       if (isNeverExposed(String(name))) this.o.auditLog(`[policy] ${who} refused tool=${safeId(name)} (coupon/voucher tools are never exposed)`);
-      else if (isCheckoutTool(String(name))) this.o.auditLog(`[policy] ${who} refused tool=${safeId(name)} (allow_checkout is off)`);
+      else if (isCheckoutTool(String(name))) {
+        const why = this.o.policy.checkoutAllowed() ? 'not in the reviewed contract' : 'allow_checkout is off';
+        this.o.auditLog(`[policy] ${who} refused tool=${safeId(name)} (${why})`);
+      }
       return errorResult('tool_not_available', `Tool ${String(name).slice(0, 80)} is not available`);
     }
     if (!this.limiter.take(agent.id)) return errorResult('rate_limited', 'Too many calls; wait a minute');
@@ -73,6 +101,7 @@ export class Gateway {
       result = await this.o.queue.run(() => this.o.upstream.callTool(name, args).then(r => { this.o.onUpstreamCall?.(name); return r; }), agent.priority ? 'priority' : 'normal');
       // Upstream sign-in help (terminal command, copying session.json) does not apply here: point at the add-on page.
       result = haSignIn(result, this.o.credentialsSaved?.() ?? false);
+      result = sanitizeWebsiteText(result);
     } catch (e) {
       if (isCartChange(name)) this.o.auditLog(`[cart] ${who} tool=${name} ${describeArgs(args)} status=failed ms=${Date.now() - started}`);
       if (e instanceof QueueFullError) return errorResult('busy', e.message);

@@ -222,8 +222,8 @@ describe('the keep-alive check never signs in', () => {
 
   it('the check process and the server with unattended_sign_in off get an empty password; sign-in on the page keeps it', () => {
     expect(probeEnv('/d')).toEqual({ CONTINENTE_DATA_DIR: '/d', CONTINENTE_PASSWORD: '', CONTINENTE_UPDATE_CHECK: '0', CONTINENTE_READ_ONLY: '1' });
-    expect(upstreamEnv('/d', false)).toEqual({ CONTINENTE_DATA_DIR: '/d', CONTINENTE_PASSWORD: '', CONTINENTE_READ_ONLY: '0' });
-    expect(upstreamEnv('/d', true)).toEqual({ CONTINENTE_DATA_DIR: '/d', CONTINENTE_READ_ONLY: '0' });
+    expect(upstreamEnv('/d', false)).toEqual({ CONTINENTE_DATA_DIR: '/d', CONTINENTE_PASSWORD: '', CONTINENTE_READ_ONLY: '0', CONTINENTE_UPDATE_CHECK: '0' });
+    expect(upstreamEnv('/d', true)).toEqual({ CONTINENTE_DATA_DIR: '/d', CONTINENTE_READ_ONLY: '0', CONTINENTE_UPDATE_CHECK: '0' });
     expect(upstreamEnv('/d')).not.toHaveProperty('CONTINENTE_PASSWORD');
     expect(loginEnv('/d', ':99')).not.toHaveProperty('CONTINENTE_PASSWORD');
     // No email in the environment: continentept-mcp keeps reading it from credentials.env, so the saved session matches.

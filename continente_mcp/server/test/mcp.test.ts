@@ -100,7 +100,28 @@ describe('MCP over streamable HTTP', () => {
     const c = await s.connect({ authorization: `Bearer ${token}` });
     const r = await c.callTool({ name: 'delete_account', arguments: {} });
     expect(r.isError).toBe(true);
+    // A checkout-like name outside the contract: the log gives the real reason, not "allow_checkout is off".
+    expect((await c.callTool({ name: 'place_order', arguments: {} })).isError).toBe(true);
     expect(calls(s.calls)).toEqual([]);
+    expect(s.log).toContain('[policy] agent="agent" refused tool=place_order (not in the reviewed contract)');
+    expect(s.log.some(l => l.includes('allow_checkout is off'))).toBe(false);
+  });
+
+  it("strips control and format characters from the website's text in cart errors (continentept-mcp 1.0.0)", async () => {
+    const s = await start({}, { FAKE_MCP_MODE: 'website_text' });
+    const { token } = s.tokens.create('agent');
+    const c = await s.connect({ authorization: `Bearer ${token}` });
+    for (const [name, code] of [['add_cart_item', 'product_unavailable'], ['set_cart_item_quantity', 'cart_change_rejected']] as const) {
+      const r = await c.callTool({ name, arguments: { productId: '4421406', quantity: 1 } });
+      expect(r.isError).toBe(true);
+      const res = (r.structuredContent as { result: { error: { code: string; message: string }; mutation: unknown } }).result;
+      expect(res.error.code).toBe(code);
+      expect(res.error.message).toBe('The website refused the change: Quantidade máxima[31m atingida.');
+      expect(res.mutation).toEqual({ outcome: 'not_applied' });
+      const text = (r.content as { text: string }[])[0]!.text;
+      expect(text).toBe(`Error (${code}): The website refused the change: Quantidade máxima[31m atingida.\nThe cart was not changed.`);
+      expect(`${text}${res.error.message}`).not.toMatch(/(?!\n)[\p{Cc}\p{Cf}]/u);
+    }
   });
 
   it('a revoked token stops working at once', async () => {

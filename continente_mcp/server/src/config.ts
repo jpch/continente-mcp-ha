@@ -112,6 +112,8 @@ export const upstreamEnv = (continenteDir: string, unattendedSignIn = true): Rec
   // continentept-mcp 1.0.0 read-only mode (no cart or coupon writes) also comes from credentials.env. The server keeps
   // the reviewed tool list (agents and Cesto change the cart through it), whatever that file holds.
   CONTINENTE_READ_ONLY: '0',
+  // No npm update check: its notice only reaches the upstream instructions, which the gateway does not forward.
+  CONTINENTE_UPDATE_CHECK: '0',
 });
 /**
  * The keep-alive's own short-lived continentept-mcp process: never a password (so it can never sign in, whatever
@@ -119,7 +121,7 @@ export const upstreamEnv = (continenteDir: string, unattendedSignIn = true): Rec
  * `CONTINENTE_READ_ONLY`): it only reads the cart, so it does not even list the tools that change it.
  */
 export const probeEnv = (continenteDir: string): Record<string, string> => ({
-  ...upstreamEnv(continenteDir, false), CONTINENTE_UPDATE_CHECK: '0', CONTINENTE_READ_ONLY: '1',
+  ...upstreamEnv(continenteDir, false), CONTINENTE_READ_ONLY: '1',
 });
 /** The sign-in on the add-on page always has the saved password: a person is watching it. */
 export const loginEnv = (continenteDir: string, display: string): Record<string, string> => ({ ...upstreamEnv(continenteDir), DISPLAY: display });
