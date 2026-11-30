@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-11-30
+### Changed
+- Node.js 26 (current LTS) in the image and in CI, instead of Node.js 22. The image adds `libatomic1`, which
+  Node.js 26 needs. `engines.node` is `>=26` and `@types/node` follows the runtime major (26.6.11).
+  `continentept-mcp` 1.0.0 (unchanged pin) requires Node.js 22 or later.
+- TypeScript 7.0.2 (native compiler); the emitted JavaScript is identical to TypeScript 5.9.3's. vitest 5.1.2.
+  Transitive dependencies of the gateway and the smoke test refreshed within their ranges.
+- CI: actions/checkout 7.0.1, docker/setup-qemu-action 4.4.0, docker/setup-buildx-action 4.4.1,
+  docker/build-push-action 7.4.0, all pinned by commit SHA (build and upstream-bump workflows).
+
 ## [1.0.7] - 2026-11-30
 ### Changed
 - `continentept-mcp` updated from 0.16.1 to 1.0.0 (reviewed), its first stable release. No tool was added or removed
