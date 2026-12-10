@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-10
+### Changed
+- Installed `continentept-mcp` updated from 1.0.0 to 1.0.1 (automated update; the tool contract changed and was reviewed before merging).
+
 ## [1.0.9] - 2026-11-30
 ### Changed
 - Node.js 26 (current LTS) in the image and in CI, instead of Node.js 22. The image adds `libatomic1`, which
