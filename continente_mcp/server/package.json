@@ -15,7 +15,7 @@
     "contract:write": "node scripts/upstream-tools.mjs --write"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "fastify": "5.12.8"
   },
   "devDependencies": {
