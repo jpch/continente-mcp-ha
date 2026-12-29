@@ -13,6 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Existing installations with a custom network mapping keep that mapping: check **Configuration → Network** and set
   the MCP host port to 8101 as needed. Update LAN agents to use `http://<home-assistant-address>:8101/mcp`.
 
+### Fixed
+- Tests: the check that sign-in child processes receive no Supervisor token now waits until every process has
+  recorded its environment.
+
 ## [1.0.9] - 2026-11-30
 ### Changed
 - Node.js 26 (current LTS) in the image and in CI, instead of Node.js 22. The image adds `libatomic1`, which

@@ -623,7 +623,18 @@ describe('child processes never see the Supervisor token', () => {
       for (const c of calls) { expect(c.env).not.toContain('SUPERVISOR_TOKEN'); expect(c.env).not.toContain('HASSIO_TOKEN'); expect(c.env).toContain('CONTINENTE_DATA_DIR'); }
 
       // LoginService: display, websockify and the sign-in command, each dumping its environment.
-      const dump = (name: string) => ({ command: process.execPath, args: ['-e', `require('fs').writeFileSync(${JSON.stringify(join(d, name))}, JSON.stringify(process.env)); setTimeout(() => {}, ${name === 'login' ? 0 : 5000})`] });
+      const dump = (name: string) => ({
+        command: process.execPath,
+        args: ['-e', [
+          "const fs = require('fs');",
+          "fs.writeFileSync(" + JSON.stringify(join(d, name + '.tmp')) + ", JSON.stringify(process.env));",
+          "fs.renameSync(" + JSON.stringify(join(d, name + '.tmp')) + ", " + JSON.stringify(join(d, name)) + ");",
+          // The login process ending stops the other two: wait until both recorded their environment.
+          name === 'login'
+            ? "const files = " + JSON.stringify(['display', 'ws'].map(n => join(d, n))) + "; const timer = setInterval(() => { if (files.every(f => fs.existsSync(f))) clearInterval(timer); }, 10);"
+            : "setTimeout(() => {}, 5000);"
+        ].join('\n')],
+      });
       const login = new LoginService({ display: dump('display'), websockify: dump('ws'), login: dump('login'), env: loginEnv(d, ':99'), displayDelayMs: 10 });
       const done = new Promise<void>(r => login.once('failed', () => r()).once('success', () => r()));
       login.start();
