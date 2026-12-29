@@ -1,5 +1,5 @@
 name: Continente MCP
-version: "1.0.9"
+version: "1.0.10"
 slug: continente_mcp
 description: Continente (continentept-mcp) as an MCP server over HTTP for any AI agent, with per-agent tokens, sign-in through noVNC and checkout blocked by default.
 url: https://github.com/jpch/continente-mcp-ha
@@ -16,7 +16,7 @@ panel_title: Continente MCP
 # The page manages tokens, credentials and sign-in: Home Assistant administrators only.
 panel_admin: true
 ports:
-  8100/tcp: 8100
+  8100/tcp: 8101
 ports_description:
   8100/tcp: MCP endpoint for agents on the home network (/mcp, token required)
 # 1.0.6: Core API only (Supervisor proxy), for the session-expired notification and the optional session sensor.

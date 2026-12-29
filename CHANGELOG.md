@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-29
+### Changed
+- The default published host port is now 8101, mapped to container port 8100. The add-on page and documentation
+  show the new address. The container and ingress port remain 8100, so other add-ons continue to discover the same
+  internal endpoint.
+- Existing installations with a custom network mapping keep that mapping: check **Configuration → Network** and set
+  the MCP host port to 8101 as needed. Update LAN agents to use `http://<home-assistant-address>:8101/mcp`.
+
 ## [1.0.9] - 2026-11-30
 ### Changed
 - Node.js 26 (current LTS) in the image and in CI, instead of Node.js 22. The image adds `libatomic1`, which

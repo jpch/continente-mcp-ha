@@ -37,16 +37,22 @@ Independent project, not affiliated with Continente or with the author of `conti
 
 ## Connect an agent
 
-On the home network: `http://<home-assistant-address>:8100/mcp`, streamable HTTP, header
+On the home network: `http://<home-assistant-address>:8101/mcp`, streamable HTTP, header
 `Authorization: Bearer cmcp_…`:
 
 ```json
-{ "mcpServers": { "continente": { "type": "http", "url": "http://<home-assistant-address>:8100/mcp",
+{ "mcpServers": { "continente": { "type": "http", "url": "http://<home-assistant-address>:8101/mcp",
   "headers": { "Authorization": "Bearer cmcp_…" } } } }
 ```
 
 Away from home, go through Home Assistant ingress on the external Home Assistant URL with an ingress session and the
-header `X-Continente-MCP-Token: cmcp_…`: see [docs/remote-access.md](docs/remote-access.md). Do not forward port 8100.
+header `X-Continente-MCP-Token: cmcp_…`: see [docs/remote-access.md](docs/remote-access.md). Do not forward port 8101 to the internet.
+
+The default host port is 8101. The container and Home Assistant ingress still use port 8100, and other add-ons
+discover the service through that internal port. Home Assistant keeps any custom port mapping saved under the
+add-on's **Configuration → Network** settings; that saved mapping takes precedence over the default. After upgrading
+from 1.0.9 or earlier, check that the network setting shows **8101** and update any LAN agent that still uses port 8100.
+If you choose another host port, use that port in the client URL.
 
 The server is stateless (no MCP session id) and answers with JSON. `GET /health` (no secrets) reports the version,
 the add-on slug, whether the Continente session is valid, whether a sign-in is open, the queue length,

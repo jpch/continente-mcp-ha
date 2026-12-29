@@ -1,6 +1,6 @@
 # Remote access through Home Assistant ingress
 
-Port 8100 is meant for the home network only. Away from home, reach the add-on through Home Assistant's own
+The published host port (8101 by default) is meant for the home network only. Away from home, reach the add-on through Home Assistant's own
 ingress proxy on the external Home Assistant URL (Nabu Casa, Cloudflared, a reverse proxy).
 
 1. Authenticate to Home Assistant's WebSocket API (`wss://<external HA URL>/api/websocket`) with a Home Assistant

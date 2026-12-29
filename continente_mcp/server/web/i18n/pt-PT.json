@@ -12,7 +12,7 @@
   "status.session_unknown": "ainda não verificada",
   "status.queue": "Pedidos em fila",
   "status.endpoint": "Endereço MCP (rede local)",
-  "status.endpoint_value": "http://<IP do Home Assistant>:8100/mcp",
+  "status.endpoint_value": "http://<IP do Home Assistant>:8101/mcp",
   "status.check": "Verificar sessão",
   "status.checked": "Sessão verificada.",
   "status.checkout_on": "Atenção: a opção allow_checkout está ligada. Ferramentas de checkout ou pagamento ficam disponíveis a todos os tokens, se existirem.",

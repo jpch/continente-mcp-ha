@@ -12,7 +12,7 @@
   "status.session_unknown": "not checked yet",
   "status.queue": "Queued calls",
   "status.endpoint": "MCP address (home network)",
-  "status.endpoint_value": "http://<Home Assistant IP>:8100/mcp",
+  "status.endpoint_value": "http://<Home Assistant IP>:8101/mcp",
   "status.check": "Check session",
   "status.checked": "Session checked.",
   "status.checkout_on": "Warning: the allow_checkout option is on. Checkout or payment tools, if any exist, are available to every token.",

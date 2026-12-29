@@ -8,8 +8,14 @@ payment stay blocked; coupon tools are never available.
 1. Start the add-on and open its page (sidebar **Continente MCP**, administrators only).
 2. Save the Continente email and password, then **Sign in to Continente** and finish the sign-in in the browser shown
    on the page (Continente may ask you to tick "Não sou um robô").
-3. Create one token per agent under **Agent tokens**. Agents connect to `http://<home-assistant-address>:8100/mcp`
+3. Create one token per agent under **Agent tokens**. Agents connect to `http://<home-assistant-address>:8101/mcp`
    with `Authorization: Bearer cmcp_…`.
+
+The default host port is 8101. The container and Home Assistant ingress still use port 8100, and other add-ons
+discover the service through that internal port. Home Assistant keeps any custom port mapping saved under the
+add-on's **Configuration → Network** settings; that saved mapping takes precedence over the default. After upgrading
+from 1.0.9 or earlier, check that the network setting shows **8101** and update any LAN agent that still uses port 8100.
+If you choose another host port, use that port in the client URL.
 
 ## Keeping the session
 
